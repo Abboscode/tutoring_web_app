@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My VideoTube</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .video-list { margin-bottom: 20px; }
+        .video-item { 
+            cursor: pointer; 
+            padding: 10px; 
+            background: #f0f0f0; 
+            margin-bottom: 5px; 
+            border-radius: 5px;
+        }
+        .video-item:hover { background: #e0e0e0; }
+        video { width: 100%; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+    <h1>My Video Library</h1>
+
+    <div class="video-list">
+        <h3>Available Videos:</h3>
+        {% for video in videos %}
+            <div class="video-item" onclick="playVideo('{{ video }}')">
+                ▶ {{ video }}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div>
+        <h2 id="current-title">Select a video to play</h2>
+        <video id="video-player" controls>
+            <source src="" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <script>
+        function playVideo(filename) {
+            const player = document.getElementById('video-player');
+            const title = document.getElementById('current-title');
+            
+            // Update the source to point to our FastAPI endpoint
+            player.src = `/video/${filename}`;
+            title.innerText = `Now Playing: ${filename}`;
+            
+            player.load();
+            player.play();
+        }
+    </script>
+</body>
+</html>

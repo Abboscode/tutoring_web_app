@@ -22,34 +22,55 @@
 
     <h1>My Video Library</h1>
 
-    <div class="video-list">
-        <h3>Available Videos:</h3>
-        {% for video in videos %}
-            <div class="video-item" onclick="playVideo('{{ video }}')">
-                ▶ {{ video }}
-            </div>
-        {% endfor %}
-    </div>
+   <div class="video-list">
+    <h3>Available Videos:</h3>
+    {% for video in videos %}
+        <div class="video-item" onclick="playVideo('{{ video }}')">
+            ▶ {{ video }}
+        </div>
+    {% endfor %}
+</div>
 
     <div>
         <h2 id="current-title">Select a video to play</h2>
-        <video id="video-player" controls>
-            <source src="" type="video/mp4">
-            Your browser does not support the video tag.
-        </video>
+        <video id="video-player" controls></video>
     </div>
 
+    <!-- HLS.js for non-Safari browsers -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script>
-        function playVideo(filename) {
+        let hls;  // global HLS instance
+
+        function playVideo(videoId) {
             const player = document.getElementById('video-player');
             const title = document.getElementById('current-title');
-            
-            // Update the source to point to our FastAPI endpoint
-            player.src = `/video/${filename}`;
-            title.innerText = `Now Playing: ${filename}`;
-            
-            player.load();
-            player.play();
+            const masterPlaylist = `/video/${videoId}/master.m3u8`;
+
+            title.innerText = `Now Playing: ${videoId}`;
+
+            // Destroy previous HLS instance if exists
+            if (hls) {
+                hls.destroy();
+                hls = null;
+            }
+
+            // Check native HLS support (Safari)
+            if (player.canPlayType('application/vnd.apple.mpegurl')) {
+                player.src = masterPlaylist;
+                player.load();
+                player.play();
+            } 
+            // Use HLS.js for other browsers
+            else if (Hls.isSupported()) {
+                hls = new Hls();
+                hls.loadSource(masterPlaylist);
+                hls.attachMedia(player);
+                hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                    player.play();
+                });
+            } else {
+                alert('HLS is not supported in this browser.');
+            }
         }
     </script>
 </body>
